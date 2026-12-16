@@ -59,12 +59,4 @@ export class TextHistory {
   getRedoCount(): number {
     return this.redoStack.size();
   }
-
-  clone(): TextHistory {
-    return new TextHistory(
-      this.currentText,
-      this.undoStack.clone(),
-      this.redoStack.clone()
-    );
-  }
 }

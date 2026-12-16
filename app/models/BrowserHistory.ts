@@ -71,13 +71,4 @@ export class BrowserHistory {
      return this.forwardStack.toArray();
    }
 
-   clone(): BrowserHistory {
-     return new BrowserHistory(
-       this.currentPage,
-       this.backStack.clone(),
-       this.forwardStack.clone()
-     );
-   }
-
-
 };
