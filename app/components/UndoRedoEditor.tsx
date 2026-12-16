@@ -74,6 +74,14 @@ export default function UndoRedoEditor() {
           Redo ({redoStack.size()})
         </button>
       </div>
+
+      {/* Show the current state (assignment note: display the current text) */}
+      <div className="mt-4 rounded-xl border p-3">
+        <p className="text-xs font-medium uppercase text-zinc-400">Current Text</p>
+        <p className="mt-1 whitespace-pre-wrap">
+          {text || <span className="italic text-zinc-400">Empty</span>}
+        </p>
+      </div>
     </div>
   );
 }
