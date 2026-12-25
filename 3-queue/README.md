@@ -1,37 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
+# 3. Queue
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Both exercises are shown on the same page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Data structures (`app/lib/queue.ts`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `Queue<T>` - FIFO queue built on a singly linked list: `enqueue` and `dequeue` are O(1)
+- `PriorityQueue<T>` - max binary heap: `enqueue` and `dequeue` are O(log n). Items with equal priority keep their arrival order (FIFO)
 
-## Learn More
+## Exercises
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Assignment3_queue
+| # | Exercise | Data structure |
+|---|---|---|
+| 1 | AI message queue chat | `Queue`. User messages show immediately; AI replies are processed one at a time, in order, after a random 3-5 s delay |
+| 2 | Priority download manager | `PriorityQueue`. Max 3 downloads at once, simulated clock ticks every 0.1 s, higher priority starts first. "Run Example" reproduces the expected log from the assignment |
