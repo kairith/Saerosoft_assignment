@@ -1,47 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import Stack from "../models/Stack";
+import { useReducer, useState } from "react";
+import BrowserHistory from "../models/BrowserHistory";
+import LinkedStack from "../models/LinkedStack";
 
 export default function BrowserNavigation() {
-  const [backStack] = useState(() => new Stack<string>()); // pages behind us
-  const [forwardStack] = useState(() => new Stack<string>()); // pages ahead of us
-  const [currentPage, setCurrentPage] = useState<string | null>(null);
+  // The model owns the back/forward stacks. Here it uses the linked-list stack;
+  // BrowserHistory works the same with the array-based Stack (both implement IStack).
+  const [history] = useState(
+    () => new BrowserHistory(null, new LinkedStack<string>(), new LinkedStack<string>())
+  );
+  // The model is mutated in place, so bump a counter to tell React to re-render.
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
   const [urlInput, setUrlInput] = useState("");
 
-  // Go to a new page
-  function visitPage(url: string): void {
-    const cleanUrl = url.trim();
-    if (!cleanUrl || cleanUrl === currentPage) return;
+  // Call a model method, then show the new state
+  function run(action: () => void): void {
+    action();
+    rerender();
+  }
 
-    if (currentPage !== null) {
-      backStack.push(currentPage); // current page goes behind us
-    }
-    forwardStack.clear(); // a new visit kills the forward history
-    setCurrentPage(cleanUrl);
+  function handleVisit(): void {
+    run(() => history.visitPage(urlInput));
     setUrlInput("");
-  }
-
-  // Back: current page goes to forward stack, top of back stack becomes current
-  function goBack(): string | null {
-    if (backStack.isEmpty() || currentPage === null) return currentPage;
-    forwardStack.push(currentPage);
-    const previousPage = backStack.pop()!;
-    setCurrentPage(previousPage);
-    return previousPage;
-  }
-
-  // Forward: the opposite of goBack
-  function goForward(): string | null {
-    if (forwardStack.isEmpty() || currentPage === null) return currentPage;
-    backStack.push(currentPage);
-    const nextPage = forwardStack.pop()!;
-    setCurrentPage(nextPage);
-    return nextPage;
-  }
-
-  function getCurrentPage(): string | null {
-    return currentPage;
   }
 
   return (
@@ -51,16 +32,16 @@ export default function BrowserNavigation() {
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={goBack}
-          disabled={backStack.isEmpty()}
+          onClick={() => run(() => history.goBack())}
+          disabled={!history.canGoBack()}
           className="rounded-lg border px-3 py-1.5 disabled:opacity-40"
         >
           ← Back
         </button>
         <button
           type="button"
-          onClick={goForward}
-          disabled={forwardStack.isEmpty()}
+          onClick={() => run(() => history.goForward())}
+          disabled={!history.canGoForward()}
           className="rounded-lg border px-3 py-1.5 disabled:opacity-40"
         >
           Forward →
@@ -69,22 +50,18 @@ export default function BrowserNavigation() {
           type="text"
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && visitPage(urlInput)}
+          onKeyDown={(e) => e.key === "Enter" && handleVisit()}
           placeholder="Enter URL (e.g. github.com)"
           className="flex-1 rounded-lg border px-3 py-1.5"
         />
-        <button
-          type="button"
-          onClick={() => visitPage(urlInput)}
-          className="rounded-lg border px-3 py-1.5"
-        >
+        <button type="button" onClick={handleVisit} className="rounded-lg border px-3 py-1.5">
           Visit
         </button>
       </div>
 
-      <p className="mt-4">Current page: {getCurrentPage() ?? "No page visited yet"}</p>
-      <p className="mt-2 text-sm">Back stack: {backStack.toArray().join(" → ") || "Empty"}</p>
-      <p className="text-sm">Forward stack: {forwardStack.toArray().join(" → ") || "Empty"}</p>
+      <p className="mt-4">Current page: {history.getCurrentPage() ?? "No page visited yet"}</p>
+      <p className="mt-2 text-sm">Back stack: {history.getBackHistory().join(" → ") || "Empty"}</p>
+      <p className="text-sm">Forward stack: {history.getForwardHistory().join(" → ") || "Empty"}</p>
     </div>
   );
 }

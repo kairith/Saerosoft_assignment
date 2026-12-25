@@ -1,74 +1,77 @@
+import type { IStack } from "./IStack";
 import Stack from "./Stack";
 
+// Manages browser navigation using two LIFO stacks for back and forward
 export class BrowserHistory {
+  private backStack: IStack<string>; // pages behind the current one
+  private forwardStack: IStack<string>; // pages ahead of the current one
+  private currentPage: string | null;
 
-   private backStack: Stack<string>;
-   private forwardStack: Stack<string>
-   private currentPage: string | null;
-    constructor(
-        currentPage: string | null = null,
-        backStack: Stack<string> = new Stack<string>(),
-        forwardStack: Stack<string> = new Stack<string>()
-      ) {
-        this.currentPage = currentPage;
-        this.backStack = backStack;
-        this.forwardStack = forwardStack; 
+  constructor(
+    currentPage: string | null = null,
+    backStack: IStack<string> = new Stack<string>(),
+    forwardStack: IStack<string> = new Stack<string>()
+  ) {
+    this.currentPage = currentPage;
+    this.backStack = backStack;
+    this.forwardStack = forwardStack;
+  }
+
+  // Go to a new page: current page goes behind us, forward history is cleared
+  visitPage(url: string): void {
+    const cleanUrl = url.trim();
+    if (!cleanUrl || cleanUrl === this.currentPage) return;
+
+    // Only push to backStack if there is already a current page (avoid pushing null)
+    if (this.currentPage !== null) {
+      this.backStack.push(this.currentPage);
     }
 
-        visitPage(url: string): void {
-       const cleanUrl = url.trim();
-       if (!cleanUrl || cleanUrl === this.currentPage) return;
-    
-        // Only push to backStack if there is already a current page (avoid pushing null)
-        if (this.currentPage !== null) {
-          this.backStack.push(this.currentPage);
-        }
+    this.currentPage = cleanUrl;
+    this.forwardStack.clear(); // a new visit kills the forward history
+  }
 
-        this.currentPage = cleanUrl;
-        this.forwardStack.clear(); // Clear forward history on new visit
-        
-    };
-
-    goBack(): string | null {
-         
-     if (this.backStack.isEmpty() || this.currentPage === null) {
-          return this.currentPage;
-        }
-    
-        this.forwardStack.push(this.currentPage);
-        this.currentPage = this.backStack.pop()!;
-        return this.currentPage;   
-        
+  // Back: current page goes to forward stack, top of back stack becomes current
+  goBack(): string | null {
+    if (this.backStack.isEmpty() || this.currentPage === null) {
+      return this.currentPage;
     }
 
-    goForward(): string | null{
-       if (this.forwardStack.isEmpty() || this.currentPage === null) {
-         return this.currentPage;
-       }
-   
-       this.backStack.push(this.currentPage);
-       this.currentPage = this.forwardStack.pop()!;
-       return this.currentPage;
+    this.forwardStack.push(this.currentPage);
+    this.currentPage = this.backStack.pop()!;
+    return this.currentPage;
+  }
+
+  // Forward: the opposite of goBack
+  goForward(): string | null {
+    if (this.forwardStack.isEmpty() || this.currentPage === null) {
+      return this.currentPage;
     }
 
-    getCurrentPage(): string | null {
-        return this.currentPage;
-    }
+    this.backStack.push(this.currentPage);
+    this.currentPage = this.forwardStack.pop()!;
+    return this.currentPage;
+  }
 
-    canGoBack(): boolean {
-        return !this.backStack.isEmpty();
-    }
+  getCurrentPage(): string | null {
+    return this.currentPage;
+  }
 
-    canGoForward(): boolean {
-        return !this.forwardStack.isEmpty();
-    }
+  canGoBack(): boolean {
+    return !this.backStack.isEmpty();
+  }
 
- getBackHistory(): string[] {
-     return this.backStack.toArray();
-   }
+  canGoForward(): boolean {
+    return !this.forwardStack.isEmpty();
+  }
 
-   getForwardHistory(): string[] {
-     return this.forwardStack.toArray();
-   }
+  getBackHistory(): string[] {
+    return this.backStack.toArray();
+  }
 
-};
+  getForwardHistory(): string[] {
+    return this.forwardStack.toArray();
+  }
+}
+
+export default BrowserHistory;
